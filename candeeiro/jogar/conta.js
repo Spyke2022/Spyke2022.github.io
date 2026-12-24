@@ -8,12 +8,14 @@ const Conta = (() => {
   const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const cifra = async (senha, sal) => { if (!(self.crypto && crypto.subtle)) throw Error('Este navegador não permite guardar senhas com segurança. Use o Chrome ou o Edge atualizado.'); const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 210000, salt: new TextEncoder().encode(sal) }, k, 256)); };
-  const valida = (nick, senha) => { if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,20}$/.test(nick)) throw Error('O nick deve ter de 3 a 20 letras, números, ponto, hífen ou sublinhado.'); if (senha.length < 8 || new TextEncoder().encode(senha).length > 72) throw Error('A senha deve ter de 8 a 72 caracteres.'); };
+  const valida = (nick, senha) => { const e = Nomes.erro(nick); if (e) throw Error(e); if (senha.length < 8 || new TextEncoder().encode(senha).length > 72) throw Error('A senha deve ter de 8 a 72 caracteres.'); };
   const chave = () => D.atual, eu = () => D.perfis[D.atual] || D.perfis[''];
   if (!D.perfis[D.atual]) D.atual = '';
   return { eu, gravar, get local() { return D.atual !== ''; }, get logado() { return D.atual !== ''; }, get chave() { return D.atual; },
     async criarLocal(nick, senha) { nick = nick.trim(); valida(nick, senha); const k = nick.toLowerCase(); if (D.perfis[k]) throw Error('Esse nick já existe neste aparelho.'); const sal = hex(crypto.getRandomValues(new Uint8Array(16))), p = novo(nick), g = D.perfis['']; p.sal = sal; p.hash = await cifra(senha, sal); p.partidas = g.partidas; p.licoes = g.licoes; p.aparencia = g.aparencia; D.perfis[''] = { ...novo('Convidado'), aparencia: JSON.parse(JSON.stringify(g.aparencia)) }; D.perfis[k] = p; D.atual = k; gravar(); },
     async entrarLocal(nick, senha) { const k = nick.trim().toLowerCase(), p = k && D.perfis[k]; if (!p || await cifra(senha, p.sal) !== p.hash) throw Error('Nick ou senha incorretos.'); D.atual = k; gravar(); },
+    temLocal: n => !!D.perfis[n.trim().toLowerCase()], valida,
+    renomear(novo) { const a = D.atual, k = novo.toLowerCase(); if (k !== a && D.perfis[k]) throw Error('Esse nome já existe neste aparelho.'); const p = D.perfis[a]; delete D.perfis[a]; p.nick = novo; D.perfis[k] = p; D.atual = k; gravar(); return k; },
     sair() { D.atual = ''; gravar(); },
     async excluir(senha) { const p = eu(), k = D.atual; if (await cifra(senha, p.sal) !== p.hash) throw Error('Senha incorreta.'); delete D.perfis[k]; D.atual = ''; gravar(); return k; },
     // pontos de partidas com amigos
