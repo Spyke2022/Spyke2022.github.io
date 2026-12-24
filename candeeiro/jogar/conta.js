@@ -5,7 +5,7 @@ const titulo = p => TITULOS.filter(t => p >= t[0]).pop()[1];
 const Conta = (() => {
   const CH = 'candeeiro.v1', novo = nick => ({ nick, pontos: 0, v: 0, e: 0, d: 0, partidas: [], licoes: {}, aparencia: { pecas: 'torneado', tabuleiro: 'nogueira', cores: {} }, som: true, ajuda: true });
   let D; try { D = JSON.parse(localStorage.getItem(CH)); } catch (e) {} D = Object.assign({ perfis: {}, atual: '' }, D || {}); if (!D.perfis['']) D.perfis[''] = novo('Convidado');
-  const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
+  const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); Cofre.guarda(); return true; } catch (e) { return false; } };
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const cifra = async (senha, sal) => { if (!(self.crypto && crypto.subtle)) throw Error('Este navegador não permite guardar senhas com segurança. Use o Chrome ou o Edge atualizado.'); const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 210000, salt: new TextEncoder().encode(sal) }, k, 256)); };
   const valida = (nick, senha) => { const e = Nomes.erro(nick); if (e) throw Error(e); if (senha.length < 8 || new TextEncoder().encode(senha).length > 72) throw Error('A senha deve ter de 8 a 72 caracteres.'); };

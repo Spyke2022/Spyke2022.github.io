@@ -9,7 +9,7 @@ const Rede = (() => {
 
   let tNome, tPerfil, conferindo = false, D = null, conta = '', sk, pk, segredos = {}, ouvinte = () => {}, soltar = null, espera = false, linhas = [], vistos = new Set(), aceitos = {}, presenca = {}, tSinal, ultSinal = 0, geracao = 0;
   const ch = k => 'candeeiro.rede.' + k;
-  const grava = () => { try { localStorage.setItem(ch(conta), JSON.stringify(D)); } catch (e) {} };
+  const grava = () => { try { localStorage.setItem(ch(conta), JSON.stringify(D)); Cofre.guarda(); } catch (e) {} };
   const segredo = p => segredos[p] || (segredos[p] = CXC.cofre.utils.getConversationKey(sk, p));
   const amigo = p => { const a = D.amigos[p]; return a; }, minhaVez = g => (g.lances.length % 2 === 0) === (g.cor === 1);
 
@@ -121,5 +121,5 @@ const Rede = (() => {
     if (navigator.locks) { espera = true; navigator.locks.request('candeeiro-' + k, () => { if (minha !== geracao) return; abre(); return new Promise(r => soltar = r); }).catch(() => { if (espera) abre(); }); } else abre(); }
   let sumiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { sumiu = Date.now(); return; } if (!D) return; const longe = Date.now() - sumiu > 20000; linhas.forEach(l => (longe || !l.ok) && l.refaz()); sinal(true); }); addEventListener('online', () => linhas.forEach(l => l.refaz()));
 
-  return { ligar, desligar, est, livre, trocaNome, procurar, perfisAmigos, publica, levar: (a, b) => { try { const t = localStorage.getItem(ch(a)); if (t && a !== b) { const d = JSON.parse(t); if (d.nome && d.nome.ev) d.nome = null; d.renova = true; localStorage.setItem(ch(b), JSON.stringify(d)); localStorage.removeItem(ch(a)); } } catch (e) {} }, ocultar(v) { if (!D) return; D.oculto = v; grava(); publica(); ouvinte(); }, get espera() { return espera; }, ouvir: f => ouvinte = f, fazer: (f, a = {}) => { const r = acoes[f](a); ouvinte(); return r; }, esquecer: k => { try { localStorage.removeItem(ch(k)); } catch (e) {} } };
+  return { ligar, desligar, est, livre, trocaNome, procurar, perfisAmigos, publica, levar: (a, b) => { try { const t = localStorage.getItem(ch(a)); if (t && a !== b) { const d = JSON.parse(t); if (d.nome && d.nome.ev) d.nome = null; d.renova = true; localStorage.setItem(ch(b), JSON.stringify(d)); localStorage.removeItem(ch(a)); Cofre.guarda(); } } catch (e) {} }, ocultar(v) { if (!D) return; D.oculto = v; grava(); publica(); ouvinte(); }, get espera() { return espera; }, ouvir: f => ouvinte = f, fazer: (f, a = {}) => { const r = acoes[f](a); ouvinte(); return r; }, esquecer: k => { try { localStorage.removeItem(ch(k)); Cofre.guarda(); } catch (e) {} } };
 })();
