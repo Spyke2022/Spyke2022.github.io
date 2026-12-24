@@ -60,9 +60,10 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
       <div data-passos hidden><ol><li>Abra o arquivo que acabou de baixar.</li><li>Se aparecer "O Windows protegeu o computador", clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</li><li>Clique em <b>Instalar</b>. O ícone aparece na área de trabalho.</li></ol></div>
       <p class="nota">O aviso do Windows aparece porque o instalador não tem assinatura digital paga. O jogo não pede senha de administrador.</p></section>
     <section id="android" hidden><h2>Instalar no Android</h2>
-      <a class="bt forte" data-inst href="baixar/CandeeiroXadrez.apk" download>Instalar o jogo</a>
-      <div data-passos hidden><ol><li>Abra o arquivo que acabou de baixar.</li><li>Se o Android pedir, permita instalar apps desta fonte e volte.</li><li>Toque em <b>Instalar</b>. O jogo aparece junto dos outros aplicativos.</li></ol></div>
-      <p class="nota">O Android avisa que o arquivo não veio da Play Store. É esperado: o jogo é distribuído só por este link.</p></section>
+      <button class="bt forte" type="button" id="instA" hidden>Instalar o jogo</button>
+      <div id="passosA"><p style="margin:0"><b>No Chrome</b></p><ol><li>Toque nos três pontos <b>⋮</b> no alto da tela.</li><li>Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b> e confirme.</li></ol>
+      <p style="margin:0"><b>No Internet da Samsung</b></p><ol><li>Toque nas três linhas <b>☰</b> embaixo.</li><li>Escolha <b>Adicionar página a</b> (ou <b>Adicionar à</b>) e depois <b>Tela inicial</b>.</li></ol></div>
+      <p class="nota">Assim não é preciso baixar arquivo. Se preferir o arquivo, <a href="baixar/CandeeiroXadrez.apk" download style="color:inherit">baixe o APK</a>. Celulares Samsung com o Bloqueador automático ligado não deixam instalá-lo.</p></section>
     <section id="iphone" hidden><h2>Instalar no iPhone ou iPad</h2>
       <ol><li>Abra esta página no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg class="i" viewBox="0 0 24 24" fill="none" stroke="#234a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Se não estiver à vista, toque antes em <b>•••</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.</li><li>Abra o jogo uma vez com internet. Depois ele funciona sem ela.</li></ol></section>
     <section id="outro" hidden><h2>Jogar neste computador</h2><p style="margin:0">Aqui o jogo abre direto no navegador, sem instalar nada.</p></section>
@@ -90,7 +91,8 @@ const mostra=t=>{$('#geral').hidden=true;T.forEach(x=>$('#'+x).hidden=x!==t);doc
 const q=new URLSearchParams(location.search).get('em');mostra(T.includes(q)?q:meu);
 document.querySelectorAll('[data-em]').forEach(a=>a.onclick=e=>{e.preventDefault();mostra(a.dataset.em);scrollTo({top:0});const h=$('#'+a.dataset.em+' h2');h.tabIndex=-1;h.focus({preventScroll:true})});
 // Chrome e Edge oferecem instalação própria, sem arquivo e sem avisos; quando ela não está disponível, baixa o instalador
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();pede=e});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pede=e;if(meu==='android'){$('#instA').hidden=false;$('#passosA').hidden=true}});
+$('#instA').onclick=async()=>{const p=pede;pede=null;if(p){p.prompt();await p.userChoice}$('#instA').hidden=true;$('#passosA').hidden=false};
 addEventListener('appinstalled',()=>{$('#feito').hidden=false});
 document.querySelectorAll('[data-inst]').forEach(b=>b.onclick=async e=>{const s=b.closest('section');
  if(pede&&s.id===meu){e.preventDefault();const p=pede;pede=null;p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')b.textContent='Baixar o instalador';return}
