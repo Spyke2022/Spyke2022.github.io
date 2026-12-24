@@ -2,7 +2,7 @@
    Cada jogador tem um par de chaves; a parte pública é o código de amigo. O estado de cada amizade vai criptografado,
    de um para o outro, por retransmissores públicos e gratuitos (protocolo Nostr). Cada aparelho confere as regras. */
 const Rede = (() => {
-  const PONTOS = window.CANDEEIRO_REDE || ['wss://nos.lol', 'wss://relay.damus.io', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://relay.nostr.net'];
+  const PONTOS = window.CANDEEIRO_REDE || ['wss://relay.primal.net', 'wss://offchain.pub', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.bitcoiner.social', 'wss://purplerelay.com', 'wss://nostr.data.haus'];
   const TIPO = 30078, SINAL = 20078, MARCA = 'candeeiro-xadrez', DIA = 86400, Jogo = criarMotor();
   const agora = () => Math.floor(Date.now() / 1000), hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), bytes = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
   const chHex = s => /^[0-9a-f]{64}$/.test(s), limpaNick = n => String(n || '').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]/g, '').slice(0, 20) || 'Jogador';
