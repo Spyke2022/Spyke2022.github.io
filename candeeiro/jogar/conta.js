@@ -1,31 +1,22 @@
-/* Candeeiro Xadrez — contas, pontuação e ligação com o servidor. (c) 2026 Silas de Albuquerque Falcão */
+/* Candeeiro Xadrez — contas deste aparelho e pontuação. (c) 2026 Silas de Albuquerque Falcão */
 const PONTOS_IA = [10, 25, 50, 90, 150], PONTOS_EMPATE = [4, 9, 17, 30, 50];
 const TITULOS = [[0, 'Peão'], [300, 'Cavalo'], [800, 'Bispo'], [1600, 'Torre'], [3000, 'Dama'], [5000, 'Rei']];
 const titulo = p => TITULOS.filter(t => p >= t[0]).pop()[1];
 const Conta = (() => {
   const CH = 'candeeiro.v1', novo = nick => ({ nick, pontos: 0, v: 0, e: 0, d: 0, partidas: [], licoes: {}, aparencia: { pecas: 'torneado', tabuleiro: 'nogueira', cores: {} }, som: true, ajuda: true });
-  let D; try { D = JSON.parse(localStorage.getItem(CH)); } catch (e) {} D = Object.assign({ perfis: {}, atual: '', online: null, servidor: null }, D || {}); if (!D.perfis['']) D.perfis[''] = novo('Convidado');
+  let D; try { D = JSON.parse(localStorage.getItem(CH)); } catch (e) {} D = Object.assign({ perfis: {}, atual: '' }, D || {}); if (!D.perfis['']) D.perfis[''] = novo('Convidado');
   const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const cifra = async (senha, sal) => { if (!(self.crypto && crypto.subtle)) throw Error('Este navegador não permite guardar senhas com segurança. Use o Chrome ou o Edge atualizado.'); const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 210000, salt: new TextEncoder().encode(sal) }, k, 256)); };
   const valida = (nick, senha) => { if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,20}$/.test(nick)) throw Error('O nick deve ter de 3 a 20 letras, números, ponto, hífen ou sublinhado.'); if (senha.length < 8 || new TextEncoder().encode(senha).length > 72) throw Error('A senha deve ter de 8 a 72 caracteres.'); };
-  const chave = () => D.online ? 'online:' + D.online.nick.toLowerCase() : D.atual;
-  const eu = () => D.perfis[chave()] || (D.perfis[chave()] = novo(D.online ? D.online.nick : 'Convidado'));
-  const serv = () => { const c = window.CANDEEIRO || {}; return D.servidor || (c.url && c.chave ? c : null); };
-  const rpc = async (f, b = {}, s = serv()) => { if (!s) throw Error('O modo online ainda não foi configurado.'); let r; const base = s.url.replace(/\/+$/, '') + (/^http:\/\/(localhost|127\.)/.test(s.url) ? '' : '/rest/v1'), h = { 'content-type': 'application/json', apikey: s.chave }; if (/^eyJ/.test(s.chave)) h.authorization = 'Bearer ' + s.chave;
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { r = await fetch(base + '/rpc/' + f, { method: 'POST', headers: h, body: JSON.stringify(b), signal: c.signal }); } catch (e) { throw Error('Sem ligação com o servidor. Confira a internet.'); } finally { clearTimeout(t); }
-    let j; try { j = await r.json(); } catch (e) { j = null; } if (!r.ok || !j) throw Error(r.status === 404 ? 'O servidor respondeu, mas falta rodar o arquivo SQL do Candeeiro.' : r.status === 401 ? 'A chave do servidor não foi aceita.' : 'O servidor não conseguiu atender agora (' + r.status + ').'); if (j.sessao === false) { D.online = null; gravar(); } if (j.erro) throw Error(j.erro); return j; };
-  const on = (f, b) => rpc(f, { p_token: D.online && D.online.token, ...b });
-  const entrou = r => { D.online = { token: r.token, nick: r.nick }; const k = chave(); if (!D.perfis[k]) { const a = D.perfis[''].aparencia; D.perfis[k] = { ...novo(r.nick), aparencia: JSON.parse(JSON.stringify(a)) }; } gravar(); return r; };
-  return { eu, gravar, get online() { return D.online; }, get local() { return !D.online && D.atual !== ''; }, get logado() { return !!D.online || D.atual !== ''; }, serv, rpc, on,
-    locais: () => Object.entries(D.perfis).filter(([k]) => k && !k.startsWith('online:')).map(([, p]) => p),
-    async criarLocal(nick, senha) { nick = nick.trim(); valida(nick, senha); const k = nick.toLowerCase(); if (D.perfis[k]) throw Error('Esse nick já existe neste aparelho.'); const sal = hex(crypto.getRandomValues(new Uint8Array(16))), p = novo(nick), g = D.perfis['']; p.sal = sal; p.hash = await cifra(senha, sal); p.partidas = g.partidas; p.licoes = g.licoes; p.aparencia = g.aparencia; D.perfis[''] = { ...novo('Convidado'), aparencia: JSON.parse(JSON.stringify(g.aparencia)) }; D.perfis[k] = p; D.atual = k; D.online = null; gravar(); },
-    async entrarLocal(nick, senha) { const k = nick.trim().toLowerCase(), p = k && !k.startsWith('online:') && D.perfis[k]; if (!p || await cifra(senha, p.sal) !== p.hash) throw Error('Nick ou senha incorretos.'); D.atual = k; D.online = null; gravar(); },
-    async criarOnline(nick, senha) { nick = nick.trim(); valida(nick, senha); return entrou(await rpc('cx_cadastrar', { p_nick: nick, p_senha: senha })); },
-    async entrarOnline(nick, senha) { return entrou(await rpc('cx_entrar', { p_nick: nick, p_senha: senha })); },
-    async recuperar(nick, codigo, nova) { return entrou(await rpc('cx_recuperar', { p_nick: nick, p_codigo: codigo, p_nova: nova })); },
-    async sair() { if (D.online) { try { await on('cx_sair'); } catch (e) {} D.online = null; } D.atual = ''; gravar(); },
-    async excluir(senha) { if (D.online) { const k = chave(); await on('cx_excluir_conta', { p_senha: senha }); D.online = null; delete D.perfis[k]; } else { const p = eu(); if (await cifra(senha, p.sal) !== p.hash) throw Error('Senha incorreta.'); delete D.perfis[D.atual]; } D.atual = ''; gravar(); },
-    async servidor(url, ch) { url = url.trim().replace(/\/+$/, ''); ch = ch.trim(); if (!/^https:\/\/[\w.-]+$/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)) throw Error('O endereço deve ser como https://abcd.supabase.co'); if (/^sb_secret_/.test(ch)) throw Error('Essa é a chave secreta. Use a chave pública (anon ou publishable).'); if (/^eyJ/.test(ch)) { let papel = ''; try { papel = JSON.parse(atob(ch.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) {} if (papel === 'service_role') throw Error('Essa é a chave secreta (service_role). Use a chave anon.'); } const s = { url, chave: ch }; try { await rpc('cx_ranking', { p_token: '' }, s); } catch (e) { if (!/Entre na sua conta/.test(e.message)) throw e; } D.servidor = s; gravar(); },
-    async pontuarIA(nivel, res, lances, bonus) { if (D.online) { const r = await on('cx_pontuar_ia', { p_nivel: nivel, p_resultado: res, p_lances: lances, p_bonus: bonus }); return r.pontos; } if (!D.atual || lances < 10) return 0; const p = eu(), g = (res > 0 ? PONTOS_IA[nivel - 1] : res === 0 ? PONTOS_EMPATE[nivel - 1] : 2) + Math.min(10, bonus); p.pontos += g; p[res > 0 ? 'v' : res === 0 ? 'e' : 'd']++; gravar(); return g; } };
+  const chave = () => D.atual, eu = () => D.perfis[D.atual] || D.perfis[''];
+  if (!D.perfis[D.atual]) D.atual = '';
+  return { eu, gravar, get local() { return D.atual !== ''; }, get logado() { return D.atual !== ''; }, get chave() { return D.atual; },
+    async criarLocal(nick, senha) { nick = nick.trim(); valida(nick, senha); const k = nick.toLowerCase(); if (D.perfis[k]) throw Error('Esse nick já existe neste aparelho.'); const sal = hex(crypto.getRandomValues(new Uint8Array(16))), p = novo(nick), g = D.perfis['']; p.sal = sal; p.hash = await cifra(senha, sal); p.partidas = g.partidas; p.licoes = g.licoes; p.aparencia = g.aparencia; D.perfis[''] = { ...novo('Convidado'), aparencia: JSON.parse(JSON.stringify(g.aparencia)) }; D.perfis[k] = p; D.atual = k; gravar(); },
+    async entrarLocal(nick, senha) { const k = nick.trim().toLowerCase(), p = k && D.perfis[k]; if (!p || await cifra(senha, p.sal) !== p.hash) throw Error('Nick ou senha incorretos.'); D.atual = k; gravar(); },
+    sair() { D.atual = ''; gravar(); },
+    async excluir(senha) { const p = eu(), k = D.atual; if (await cifra(senha, p.sal) !== p.hash) throw Error('Senha incorreta.'); delete D.perfis[k]; D.atual = ''; gravar(); return k; },
+    // pontos de partidas com amigos
+    somar(g, res) { const p = eu(); p.pontos += g; p[res > 0 ? 'v' : res === 0 ? 'e' : 'd']++; gravar(); },
+    pontuarIA(nivel, res, lances, bonus) { if (!D.atual || lances < 10) return 0; const p = eu(), g = (res > 0 ? PONTOS_IA[nivel - 1] : res === 0 ? PONTOS_EMPATE[nivel - 1] : 2) + Math.min(10, bonus); p.pontos += g; p[res > 0 ? 'v' : res === 0 ? 'e' : 'd']++; gravar(); return g; } };
 })();

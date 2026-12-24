@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Instale o Candeeiro Xadrez</title>
-<meta name="description" content="Xadrez em 3D para celular e computador. Treine aberturas e jogue contra a IA. Grátis.">
+<meta name="description" content="Xadrez em 3D para celular e computador. Treine aberturas, enfrente a IA e jogue contra seus amigos. Grátis.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Candeeiro Xadrez">
 <meta property="og:title" content="Candeeiro Xadrez: instale e jogue">
-<meta property="og:description" content="Xadrez em 3D para celular e computador. Treine aberturas e jogue contra a IA. Grátis.">
+<meta property="og:description" content="Xadrez em 3D para celular e computador. Treine aberturas, enfrente a IA e jogue contra seus amigos. Grátis.">
 <meta property="og:url" content="https://spyke2022.github.io/candeeiro/">
 <meta property="og:image" content="https://spyke2022.github.io/candeeiro/capa.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -54,6 +54,7 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
 <main style="order:2">
   <header><img src="icone-192.png" alt="" width="72" height="72"><div><h1>Candeeiro Xadrez</h1><p>Xadrez em 3D para treinar aberturas e enfrentar a IA. Grátis.</p></div></header>
   <div class="cartao"><div class="corpo">
+    <section id="convite" hidden style="margin-bottom:22px"><h2 id="cvT"></h2><a class="bt forte" id="cvB" href="jogar/">Aceitar e jogar</a><p class="nota">Abre no navegador, sem instalar. Se preferir instalar, faça isso antes e depois cole a mensagem do convite na aba Online do jogo.</p></section>
     <section id="geral"><h2>Escolha seu aparelho</h2></section>
     <section id="windows" hidden><h2>Instalar no Windows</h2>
       <a class="bt forte" data-inst href="baixar/Instalar_Candeeiro_Xadrez.exe" download>Instalar o jogo</a>
@@ -81,12 +82,13 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
   </div></div>
 </main>
 <figure class="mesa" style="order:1"><img src="mesa.jpg" alt="Tabuleiro de xadrez 3D em madeira, iluminado por um candeeiro dourado" width="920" height="720"></figure>
-<footer>Versão 1.1. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
+<footer>Versão 1.2. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
 </div>
 <script>
 (()=>{const $=s=>document.querySelector(s),T=['windows','android','iphone','outro'],u=navigator.userAgent;
 const meu=/Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/Windows/i.test(u)?'windows':'outro';
 let pede=null;
+const cv=/^#amigo=(CX[\w-]{43})(?:&de=([^&]*))?/.exec(location.hash);if(cv){let n='';try{n=decodeURIComponent(cv[2]||'').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]/g,'').slice(0,20)}catch(e){}$('#cvT').textContent=(n||'Um amigo')+' chamou você para jogar';$('#cvB').href='jogar/'+cv[0];$('#convite').hidden=false;$('#jogar').hidden=true;try{localStorage.setItem('candeeiro.convite',cv[0])}catch(e){}}
 const mostra=t=>{$('#geral').hidden=true;T.forEach(x=>$('#'+x).hidden=x!==t);document.querySelectorAll('[data-em]').forEach(a=>a.parentNode.hidden=a.dataset.em===t);$('#jogar').classList.toggle('forte',t==='outro')};
 const q=new URLSearchParams(location.search).get('em');mostra(T.includes(q)?q:meu);
 document.querySelectorAll('[data-em]').forEach(a=>a.onclick=e=>{e.preventDefault();mostra(a.dataset.em);scrollTo({top:0});const h=$('#'+a.dataset.em+' h2');h.tabIndex=-1;h.focus({preventScroll:true})});
