@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tabuleiro 3D do Candeeiro Xadrez à luz de um candeeiro">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#160d08">
+<meta name="theme-color" content="#3b2216">
 <meta name="apple-mobile-web-app-title" content="Candeeiro">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -26,25 +26,24 @@
 <style>
 @font-face{font-family:Titulo;font-weight:100 900;font-display:swap;src:url(jogar/titulo-latin.woff2)}
 @font-face{font-family:Texto;font-weight:300 900;font-display:swap;src:url(jogar/texto-latin.woff2)}
-:root{color-scheme:dark;--noite:#160d08;--papel:#f6ecd6;--papel2:#ebdcbd;--tinta:#22150d;--suave:#6a5444;--risco:#d8c49e;--brasa:#c9431b;--anil:#234a80;--ouro:#e3b25c}
+:root{color-scheme:dark;--noite:#3b2216;--papel:#fff4e6;--sup:#4b2d1e;--sup2:#5d3a28;--sup3:#6d4732;--suave:#e0c6ae;--risco:#75503a;--ambar:#ffb94f}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--noite);color:var(--papel);font:17px/1.55 Texto,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
 :focus-visible{outline:3px solid #6fa3e8;outline-offset:3px}
 .pag{max-width:1080px;margin:0 auto;display:grid;gap:0 44px;grid-template-columns:minmax(0,1fr) 420px;align-items:start;padding:36px 28px}
-.mesa{margin:0}.mesa img{display:block;width:100%;height:auto;border-radius:6px 22px 6px 22px}
+.mesa{margin:0}.mesa img{display:block;width:100%;height:auto;border-radius:26px}
 header{display:flex;gap:16px;align-items:center;margin-bottom:22px}header img{width:72px;height:72px;flex:none}
-h1{font:600 34px/1.05 Titulo,Georgia,serif;margin:0;letter-spacing:-.01em}header p{margin:6px 0 0;color:#dcc7a4;line-height:1.35}
-.cartao{background:var(--papel);color:var(--tinta);border-radius:6px 22px 6px 22px;overflow:hidden;color-scheme:light}
-.cartao::before{content:"";display:block;height:18px;background:var(--anil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18'%3E%3Cpath d='M0 18 9 4l9 14zM18 18 27 4l9 14z' fill='%23f6ecd6'/%3E%3Ccircle cx='9' cy='13' r='2' fill='%23c9431b'/%3E%3Ccircle cx='27' cy='13' r='2' fill='%23c9431b'/%3E%3C/svg%3E")}
-.corpo{padding:18px 22px 22px}
-h2{font:600 24px/1.15 Titulo,Georgia,serif;margin:0 0 12px;text-wrap:balance}h3{font:600 19px/1.2 Titulo,Georgia,serif;margin:24px 0 6px}
-.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 16px;border-radius:12px;border:1px solid #bfa67b;background:#fffaf0;color:var(--tinta);font:600 17px/1.25 Texto,system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;margin-top:10px}
-.bt:hover{background:#fff}.forte{background:var(--brasa);border-color:var(--brasa);color:#fff}.forte:hover{background:#b03813}
+h1{font:750 36px/1.05 Titulo,sans-serif;margin:0;letter-spacing:-.025em}header p{margin:6px 0 0;color:var(--suave);line-height:1.35}
+.cartao{background:var(--sup);border-radius:26px}
+.corpo{padding:24px}
+h2{font:700 24px/1.15 Titulo,sans-serif;margin:0 0 12px;text-wrap:balance}h3{font:700 19px/1.2 Titulo,sans-serif;margin:24px 0 6px}
+.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 16px;border-radius:12px;border:0;background:var(--sup2);color:var(--papel);font:600 17px/1.25 Texto,system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;margin-top:10px}
+.bt:hover{background:var(--sup3)}.forte{background:var(--ambar);color:#2c170b;font-weight:700}.forte:hover{background:#ffc974}
 ol{margin:14px 0 4px;padding:0;list-style:none;counter-reset:p}ol li{counter-increment:p;position:relative;padding:0 0 12px 42px}
-ol li::before{content:counter(p);position:absolute;left:0;top:0;font:600 24px/1.1 Titulo,serif;color:var(--brasa)}
+ol li::before{content:counter(p);position:absolute;left:0;top:0;font:750 24px/1.1 Titulo,sans-serif;color:var(--ambar)}
 .nota{color:var(--suave);font-size:15px;line-height:1.45;margin:12px 0 0}
-.lista{list-style:none;margin:0;padding:0}.lista a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;color:var(--tinta);font-weight:550;border-bottom:1px solid var(--risco);text-decoration:none}.lista a:hover{color:var(--brasa)}.lista small{color:var(--suave);font-weight:400;font-size:14px;text-align:right}
-footer{order:3;grid-column:1/-1;color:#b89f7c;font-size:14px;margin-top:26px}footer a{color:inherit}
+.lista{list-style:none;margin:0;padding:0}.lista a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;color:var(--papel);font-weight:550;border-bottom:1px solid var(--risco);text-decoration:none}.lista a:hover{color:var(--ambar)}.lista small{color:var(--suave);font-weight:400;font-size:14px;text-align:right}
+footer{order:3;grid-column:1/-1;color:var(--suave);font-size:14px;margin-top:26px}footer a{color:inherit}
 svg.i{width:20px;height:20px;vertical-align:-4px}
 @media (max-width:860px){.pag{display:block;padding:20px 16px;max-width:560px}.mesa{margin:22px 0 0}header{margin-bottom:18px}header img{width:64px;height:64px}h1{font-size:30px}}
 </style>
@@ -65,7 +64,7 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
       <p style="margin:0"><b>No Internet da Samsung</b></p><ol><li>Toque nas três linhas <b>☰</b> embaixo.</li><li>Escolha <b>Adicionar página a</b> (ou <b>Adicionar à</b>) e depois <b>Tela inicial</b>.</li></ol></div>
       <p class="nota">Assim não é preciso baixar arquivo. Se preferir o arquivo, <a href="baixar/CandeeiroXadrez.apk" download style="color:inherit">baixe o APK</a>. Celulares Samsung com o Bloqueador automático ligado não deixam instalá-lo.</p></section>
     <section id="iphone" hidden><h2>Instalar no iPhone ou iPad</h2>
-      <ol><li>Abra esta página no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg class="i" viewBox="0 0 24 24" fill="none" stroke="#234a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Se não estiver à vista, toque antes em <b>•••</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.</li><li>Abra o jogo uma vez com internet. Depois ele funciona sem ela.</li></ol></section>
+      <ol><li>Abra esta página no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg class="i" viewBox="0 0 24 24" fill="none" stroke="#ffb94f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Se não estiver à vista, toque antes em <b>•••</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.</li><li>Abra o jogo uma vez com internet. Depois ele funciona sem ela.</li></ol></section>
     <section id="outro" hidden><h2>Jogar neste computador</h2><p style="margin:0">Aqui o jogo abre direto no navegador, sem instalar nada.</p></section>
     <p id="feito" role="status" hidden style="font-weight:600">Instalado. Procure o ícone do Candeeiro Xadrez no seu aparelho.</p>
     <a class="bt" id="jogar" href="jogar/">Jogar agora no navegador</a>
@@ -78,8 +77,8 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
     <noscript><p><a href="baixar/Instalar_Candeeiro_Xadrez.exe">Baixar para Windows</a><br><a href="baixar/CandeeiroXadrez.apk">Baixar para Android</a></p></noscript>
   </div></div>
 </main>
-<figure class="mesa" style="order:1"><img src="mesa.jpg" alt="Tabuleiro de xadrez 3D em madeira, iluminado por um candeeiro dourado" width="920" height="720"></figure>
-<footer>Versão 1.6. Já tem o jogo? Instale por cima: pontos, partidas e amigos continuam. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
+<figure class="mesa" style="order:1"><img src="mesa.jpg" alt="Tabuleiro de xadrez 3D em madeira, iluminado por um candeeiro dourado" width="1104" height="914"></figure>
+<footer>Versão 1.7. Já tem o jogo? Instale por cima: pontos, partidas e amigos continuam. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
 </div>
 <script>
 (()=>{const $=s=>document.querySelector(s),T=['windows','android','iphone','outro'],u=navigator.userAgent;
