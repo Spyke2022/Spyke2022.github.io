@@ -9,9 +9,6 @@ const Nomes = (() => {
   const improprio = n => { const s = semAcento(n), v = new Set(); for (const u of ['i', 'l']) { const c = troca(chave(n), u); v.add(c); v.add(c.replace(/(.)\1\1+/g, '$1$1')); v.add(c.replace(/(.)\1+/g, '$1')); } v.add(chave(n).replace(/\d/g, ''));
     for (let c of v) { for (const l of LIVRES) c = c.split(l).join('|'); if (DENTRO.some(p => c.includes(p))) return true; if (INTEIRA.includes(c)) return true; }
     return s.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).some(t => { t = t.toLowerCase(); return [t, t.replace(/\d+/g, ''), troca(t, 'i'), troca(t, 'l')].some(x => INTEIRA.includes(x) || INTEIRA.includes(x.replace(/(.)\1+/g, '$1'))); }); };
-  // nomes que só o administrador usa, inclusive imitações como Enz0Xadrez
-  const igual = s => troca(s, 'i').replace(/l/g, 'i').replace(/(.)\1+/g, '$1'), DELE = igual('enzoxadrez');
-  const reservado = n => { const c = igual(chave(n)); return c.includes(DELE) || /^(admin|administrador|adm|moderador|suporte|oficiai|candeeiro|candeeiroxadrez)\d*$/.test(c); };
   const erro = n => { if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,20}$/.test(n)) return 'O nome deve ter de 3 a 20 letras, números, ponto, hífen ou sublinhado.'; if (chave(n).length < 3) return 'Use pelo menos 3 letras ou números no nome.'; if (improprio(n)) return 'Esse nome tem palavra imprópria. Escolha outro.'; return ''; };
-  return { chave, improprio, reservado, erro };
+  return { chave, improprio, erro };
 })();
