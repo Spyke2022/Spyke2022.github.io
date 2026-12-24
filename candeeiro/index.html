@@ -54,7 +54,6 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
 <main style="order:2">
   <header><img src="icone-192.png" alt="" width="72" height="72"><div><h1>Candeeiro Xadrez</h1><p>Xadrez em 3D para treinar aberturas e enfrentar a IA. Grátis.</p></div></header>
   <div class="cartao"><div class="corpo">
-    <section id="convite" hidden style="margin-bottom:22px"><h2 id="cvT"></h2><a class="bt forte" id="cvB" href="jogar/">Aceitar e jogar</a><p class="nota">Abre no navegador, sem instalar. Se preferir instalar, faça isso antes e depois cole a mensagem do convite na aba Online do jogo.</p></section>
     <section id="geral"><h2>Escolha seu aparelho</h2></section>
     <section id="windows" hidden><h2>Instalar no Windows</h2>
       <a class="bt forte" data-inst href="baixar/Instalar_Candeeiro_Xadrez.exe" download>Instalar o jogo</a>
@@ -76,19 +75,16 @@ svg.i{width:20px;height:20px;vertical-align:-4px}
       <li><a href="?em=android" data-em="android">Android <small>7 ou mais novo</small></a></li>
       <li><a href="?em=iphone" data-em="iphone">iPhone e iPad <small>pelo Safari</small></a></li>
     </ul>
-    <h3>Chame um amigo</h3>
-    <a class="bt" id="zap" href="https://wa.me/?text=Instale%20o%20Candeeiro%20Xadrez%20e%20venha%20jogar%3A%20https%3A%2F%2Fspyke2022.github.io%2Fcandeeiro%2F" target="_blank" rel="noopener">Enviar o link pelo WhatsApp</a>
     <noscript><p><a href="baixar/Instalar_Candeeiro_Xadrez.exe">Baixar para Windows</a><br><a href="baixar/CandeeiroXadrez.apk">Baixar para Android</a></p></noscript>
   </div></div>
 </main>
 <figure class="mesa" style="order:1"><img src="mesa.jpg" alt="Tabuleiro de xadrez 3D em madeira, iluminado por um candeeiro dourado" width="920" height="720"></figure>
-<footer>Versão 1.5. Já tem o jogo? Instale por cima: pontos, partidas e amigos continuam. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
+<footer>Versão 1.6. Já tem o jogo? Instale por cima: pontos, partidas e amigos continuam. Criação de Silas de Albuquerque Falcão, 2026. <a href="licencas.txt">Licenças dos componentes</a></footer>
 </div>
 <script>
 (()=>{const $=s=>document.querySelector(s),T=['windows','android','iphone','outro'],u=navigator.userAgent;
 const meu=/Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/Windows/i.test(u)?'windows':'outro';
 let pede=null;
-const cv=/^#amigo=(CX[\w-]{43})(?:&de=([^&]*))?/.exec(location.hash);if(cv){let n='';try{n=decodeURIComponent(cv[2]||'').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]/g,'').slice(0,20)}catch(e){}$('#cvT').textContent=(n||'Um amigo')+' chamou você para jogar';$('#cvB').href='jogar/'+cv[0];$('#convite').hidden=false;$('#jogar').hidden=true;try{localStorage.setItem('candeeiro.convite',cv[0])}catch(e){}}
 const mostra=t=>{$('#geral').hidden=true;T.forEach(x=>$('#'+x).hidden=x!==t);document.querySelectorAll('[data-em]').forEach(a=>a.parentNode.hidden=a.dataset.em===t);$('#jogar').classList.toggle('forte',t==='outro')};
 const q=new URLSearchParams(location.search).get('em');mostra(T.includes(q)?q:meu);
 document.querySelectorAll('[data-em]').forEach(a=>a.onclick=e=>{e.preventDefault();mostra(a.dataset.em);scrollTo({top:0});const h=$('#'+a.dataset.em+' h2');h.tabIndex=-1;h.focus({preventScroll:true})});

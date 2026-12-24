@@ -1,14 +1,11 @@
 /* Candeeiro Xadrez — amizades e partidas sem servidor próprio. (c) 2026 Silas de Albuquerque Falcão
-   Cada jogador tem um par de chaves; a parte pública é o código de amigo. O estado de cada amizade vai criptografado,
+   Cada jogador tem um par de chaves; a parte pública identifica o jogador. O estado de cada amizade vai criptografado,
    de um para o outro, por retransmissores públicos e gratuitos (protocolo Nostr). Cada aparelho confere as regras. */
 const Rede = (() => {
   const PONTOS = window.CANDEEIRO_REDE || ['wss://relay.primal.net', 'wss://offchain.pub', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.bitcoiner.social', 'wss://purplerelay.com', 'wss://nostr.data.haus'];
   const TIPO = 30078, SINAL = 20078, MARCA = 'candeeiro-xadrez', T_PERFIL = 'candeeiro-xadrez-perfil', T_NOME = 'candeeiro-xadrez-nome', INICIO = 1798070400, DIA = 86400, Jogo = criarMotor();
   const agora = () => Math.floor(Date.now() / 1000), hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), bytes = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
   const chHex = s => /^[0-9a-f]{64}$/.test(s), limpaNick = n => { const x = String(n || '').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]/g, '').slice(0, 20); return !x || Nomes.improprio(x) ? 'Jogador' : x; };
-  const emCodigo = pk => 'CX' + btoa(String.fromCharCode(...bytes(pk))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  // aceita o link, a mensagem inteira ou só o código
-  const leCodigo = t => { const m = /(?:amigo=|^|[\s:])CX([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/.exec(String(t).trim()); if (!m) return null; try { const pk = hex(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); const n = /[&?#]de=([^&\s]+)/.exec(t); let nick = ''; try { nick = n ? limpaNick(decodeURIComponent(n[1])) : ''; } catch (e) {} return chHex(pk) ? { pk, nick } : null; } catch (e) { return null; } };
 
   let tNome, tPerfil, conferindo = false, D = null, conta = '', sk, pk, segredos = {}, ouvinte = () => {}, soltar = null, espera = false, linhas = [], vistos = new Set(), aceitos = {}, presenca = {}, tSinal, ultSinal = 0, geracao = 0;
   const ch = k => 'candeeiro.rede.' + k;
@@ -68,7 +65,7 @@ const Rede = (() => {
   const exige = (c, m) => { if (!c) throw Error(m); };
   const jogo = id => { exige(D, 'O jogo está aberto em outra janela.'); const g = D.jogos[id]; exige(g, 'Essa partida não existe mais.'); return g; };
   const acoes = {
-    adicionar({ codigo, p, nick }) { exige(D, 'O jogo está aberto em outra janela.'); const c = p ? { pk: p, nick } : leCodigo(codigo); exige(c, 'Não achei um código de amigo nesse texto. Cole a mensagem inteira que ele mandou.'); exige(c.pk !== pk, 'Esse é o seu próprio código. Mande-o para um amigo.'); try { segredo(c.pk); } catch (e) { throw Error('Esse código não é válido.'); } let a = amigo(c.pk); if (a && a.eu && a.ele) return { nick: a.nick, ja: true }; if (!a) a = D.amigos[c.pk] = { nick: c.nick || 'Jogador', eu: false, ele: false, pontos: 0, ts: 0, eleTs: 0 }; a.eu = true; a.oculto = false; envia(c.pk); sinal(true); return { nick: a.nick, ja: a.ele }; },
+    adicionar({ p, nick }) { exige(D, 'O jogo está aberto em outra janela.'); const c = { pk: p, nick }; exige(c.pk !== pk, 'Esse é o seu próprio perfil.'); try { segredo(c.pk); } catch (e) { throw Error('Esse perfil não é válido.'); } let a = amigo(c.pk); if (a && a.eu && a.ele) return { nick: a.nick, ja: true }; if (!a) a = D.amigos[c.pk] = { nick: c.nick || 'Jogador', eu: false, ele: false, pontos: 0, ts: 0, eleTs: 0 }; a.eu = true; a.oculto = false; envia(c.pk); sinal(true); return { nick: a.nick, ja: a.ele }; },
     aceitar({ p }) { const a = amigo(p); a.eu = true; envia(p); sinal(true); },
     remover({ p }) { const a = amigo(p), era = a.eu; a.eu = false; a.oculto = true; if (era) envia(p); else grava(); },
     pedir({ p }) { const a = amigo(p); exige(a && a.eu && a.ele, 'Só dá para jogar com amigos.'); exige(!Object.values(D.jogos).some(g => g.com === p && g.meu && g.sit === 'convite'), `Você já pediu para jogar com ${a.nick}. Espere a resposta.`); const id = hex(crypto.getRandomValues(new Uint8Array(8))); D.jogos[id] = { id, com: p, meu: true, cor: crypto.getRandomValues(new Uint8Array(1))[0] & 1 ? 1 : -1, sit: 'convite', lances: [], emp: -1, empEle: -1, nega: -1, q: agora(), criada: agora() }; envia(p); },
@@ -79,7 +76,7 @@ const Rede = (() => {
   const on = p => Date.now() - (presenca[p] || 0) < 150000;
   // retrato para as telas
   function est() { if (!D) return null; const A = Object.entries(D.amigos), nome = p => (D.amigos[p] || {}).nick || 'Jogador';
-    return { eu: Conta.eu(), nome: D.nome ? D.nome.estado : 'novo', oculto: !!D.oculto, desde: D.desde, codigo: emCodigo(pk), ligados: linhas.filter(l => l.ok).length, total: linhas.length, pendente: A.some(([, a]) => a.ev && (a.eu || a.ele) && !(aceitos[a.ev.id] || new Set()).size),
+    return { eu: Conta.eu(), nome: D.nome ? D.nome.estado : 'novo', oculto: !!D.oculto, desde: D.desde, codigo: pk, ligados: linhas.filter(l => l.ok).length, total: linhas.length, pendente: A.some(([, a]) => a.ev && (a.eu || a.ele) && !(aceitos[a.ev.id] || new Set()).size),
       amigos: A.filter(([, a]) => a.eu && a.ele).map(([p, a]) => ({ p, nick: a.nick, pontos: a.pontos, online: on(p), perfil: a.perfil })).sort((x, y) => y.online - x.online || x.nick.localeCompare(y.nick)), pedidos: A.filter(([, a]) => !a.eu && a.ele && !a.oculto).map(([p, a]) => ({ p, nick: a.nick })), enviados: A.filter(([, a]) => a.eu && !a.ele).map(([p, a]) => ({ p, nick: a.nick })),
       partidas: Object.values(D.jogos).filter(g => g.sit !== 'recusada').sort((x, y) => y.criada - x.criada).map(g => ({ id: g.id, p: g.com, com: nome(g.com), cor: g.cor, situacao: g.sit, euConvidei: g.meu, lances: [...g.lances], empate: g.sit !== 'jogando' ? null : g.empEle === g.lances.length && g.nega !== g.lances.length ? 'outro' : g.emp === g.lances.length ? 'eu' : null, abandono: g.sit === 'jogando' && !minhaVez(g) && agora() - g.q > 2 * DIA, resultado: g.vence, motivo: g.motivo, pontos: g.pontos || 0 })), recusadas: Object.values(D.jogos).filter(g => g.sit === 'recusada' && g.porEle && g.meu).map(g => ({ id: g.id, com: nome(g.com) })) }; }
 
@@ -124,5 +121,5 @@ const Rede = (() => {
     if (navigator.locks) { espera = true; navigator.locks.request('candeeiro-' + k, () => { if (minha !== geracao) return; abre(); return new Promise(r => soltar = r); }).catch(() => { if (espera) abre(); }); } else abre(); }
   let sumiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { sumiu = Date.now(); return; } if (!D) return; const longe = Date.now() - sumiu > 20000; linhas.forEach(l => (longe || !l.ok) && l.refaz()); sinal(true); }); addEventListener('online', () => linhas.forEach(l => l.refaz()));
 
-  return { ligar, desligar, est, leCodigo, livre, trocaNome, procurar, perfisAmigos, publica, levar: (a, b) => { try { const t = localStorage.getItem(ch(a)); if (t && a !== b) { const d = JSON.parse(t); if (d.nome && d.nome.ev) d.nome = null; d.renova = true; localStorage.setItem(ch(b), JSON.stringify(d)); localStorage.removeItem(ch(a)); } } catch (e) {} }, ocultar(v) { if (!D) return; D.oculto = v; grava(); publica(); ouvinte(); }, get espera() { return espera; }, ouvir: f => ouvinte = f, fazer: (f, a = {}) => { const r = acoes[f](a); ouvinte(); return r; }, esquecer: k => { try { localStorage.removeItem(ch(k)); } catch (e) {} } };
+  return { ligar, desligar, est, livre, trocaNome, procurar, perfisAmigos, publica, levar: (a, b) => { try { const t = localStorage.getItem(ch(a)); if (t && a !== b) { const d = JSON.parse(t); if (d.nome && d.nome.ev) d.nome = null; d.renova = true; localStorage.setItem(ch(b), JSON.stringify(d)); localStorage.removeItem(ch(a)); } } catch (e) {} }, ocultar(v) { if (!D) return; D.oculto = v; grava(); publica(); ouvinte(); }, get espera() { return espera; }, ouvir: f => ouvinte = f, fazer: (f, a = {}) => { const r = acoes[f](a); ouvinte(); return r; }, esquecer: k => { try { localStorage.removeItem(ch(k)); } catch (e) {} } };
 })();
