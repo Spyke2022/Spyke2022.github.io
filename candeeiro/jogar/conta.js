@@ -7,7 +7,7 @@ const Conta = (() => {
   let D; try { D = JSON.parse(localStorage.getItem(CH)); } catch (e) {} D = Object.assign({ perfis: {}, atual: '' }, D || {}); if (!D.perfis['']) D.perfis[''] = novo('Convidado'); for (const p of Object.values(D.perfis)) delete p.pais;
   // Outra janela do jogo pode ter gravado depois desta. Antes de gravar, junta: o que mudou aqui desde a última leitura entra sobre o que está no aparelho.
   const lido = () => { try { return localStorage.getItem(CH); } catch (e) { return null; } }, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  let base = lido(), aqui = D.atual, aoMudar = () => {}; // aqui: conta desta janela; D.atual: a que abre da próxima vez
+  let base = lido(), aqui = D.atual, aoMudar = () => {}, aoGravar = () => {}; // aqui: conta desta janela; D.atual: a que abre da próxima vez
   function juntaPerfil(m, b, d) {
     for (const k of ['pontos', 'v', 'e', 'd']) m[k] = (d[k] || 0) + (m[k] || 0) - (b[k] || 0);
     const pb = new Map((b.partidas || []).map(p => [p.id, p])), pm = new Map(m.partidas.map(p => [p.id, p])), pd = new Map((d.partidas || []).map(p => [p.id, p])), L = [];
@@ -20,18 +20,23 @@ const Conta = (() => {
     for (const [k, p] of Object.entries(d.perfis)) if (D.perfis[k]) juntaPerfil(D.perfis[k], pb[k] || (k ? {} : novo('Convidado')), p); else if (!pb[k]) D.perfis[k] = p;
     for (const k of Object.keys(D.perfis)) if (k && !d.perfis[k] && pb[k]) delete D.perfis[k];
     if (D.atual === (b.atual || '')) D.atual = d.atual || ''; base = t; }
-  const gravar = () => { try { junta(); const t = JSON.stringify(D); localStorage.setItem(CH, t); base = t; Cofre.guarda(); return true; } catch (e) { return false; } };
+  const gravar = () => { try { junta(); const t = JSON.stringify(D); localStorage.setItem(CH, t); base = t; Cofre.guarda(); aoGravar(); return true; } catch (e) { return false; } };
   addEventListener('storage', e => { if (e.key !== CH || !e.newValue) return; junta(); if (D.atual !== aqui && (D.perfis[D.atual] || !D.atual)) return location.reload(); aoMudar(); });
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const cifra = async (senha, sal) => { if (!(self.crypto && crypto.subtle)) throw Error('Este navegador não permite guardar senhas com segurança. Use o Chrome ou o Edge atualizado.'); const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 210000, salt: new TextEncoder().encode(sal) }, k, 256)); };
   const valida = (nick, senha) => { const e = Nomes.erro(nick); if (e) throw Error(e); if (senha.length < 8 || new TextEncoder().encode(senha).length > 72) throw Error('A senha deve ter de 8 a 72 caracteres.'); };
   const entra = k => { D.atual = aqui = k; }, eu = () => D.perfis[aqui] || D.perfis[''];
   if (!D.perfis[D.atual]) entra('');
-  return { eu, gravar, get local() { return aqui !== ''; }, get logado() { return aqui !== ''; }, get chave() { return aqui; }, ouvir: f => aoMudar = f,
+  return { eu, gravar, get local() { return aqui !== ''; }, get logado() { return aqui !== ''; }, get chave() { return aqui; }, ouvir: f => aoMudar = f, quandoGravar: f => aoGravar = f, mudou: () => aoMudar(),
     async criarLocal(nick, senha) { junta(); nick = nick.trim(); valida(nick, senha); const k = nick.toLowerCase(); if (D.perfis[k]) throw Error('Esse nick já existe neste aparelho.'); const sal = hex(crypto.getRandomValues(new Uint8Array(16))), p = novo(nick), g = D.perfis['']; p.sal = sal; p.hash = await cifra(senha, sal); p.partidas = g.partidas; p.licoes = g.licoes; p.aparencia = g.aparencia; D.perfis[''] = { ...novo('Convidado'), aparencia: JSON.parse(JSON.stringify(g.aparencia)) }; if (D.perfis[k]) throw Error('Esse nick já existe neste aparelho.'); D.perfis[k] = p; entra(k); gravar(); },
     async entrarLocal(nick, senha) { junta(); const k = nick.trim().toLowerCase(), p = k && D.perfis[k]; if (!p || await cifra(senha, p.sal) !== p.hash) throw Error('Nick ou senha incorretos.'); entra(k); gravar(); },
     temLocal: n => !!D.perfis[n.trim().toLowerCase()], valida,
     renomear(novo) { junta(); const a = aqui, k = novo.toLowerCase(); if (k !== a && D.perfis[k]) throw Error('Esse nome já existe neste aparelho.'); const p = D.perfis[a]; delete D.perfis[a]; p.nick = novo; D.perfis[k] = p; entra(k); if (k !== a) Cofre.esquece(a); gravar(); return k; },
+    async confere(senha) { const p = eu(); if (await cifra(senha, p.sal) !== p.hash) throw Error('Senha incorreta.'); },
+    async trocaSenha(nova) { valida(eu().nick, nova); const p = eu(), sal = hex(crypto.getRandomValues(new Uint8Array(16))), x = await cifra(nova, sal); p.sal = sal; p.hash = x; gravar(); },
+    // conta que voltou da cópia: cria (ou põe em dia) neste aparelho e entra
+    async recebe(nick, senha, copia) { junta(); const k = nick.toLowerCase(), sal = hex(crypto.getRandomValues(new Uint8Array(16))), x = await cifra(senha, sal), p = D.perfis[k] || novo(nick); p.nick = nick; p.sal = sal; p.hash = x; p.copia = copia; D.perfis[k] = p; entra(k); gravar(); return k; },
+    outras: () => Object.keys(D.perfis).filter(k => k && k !== aqui), tira(k) { junta(); delete D.perfis[k]; Cofre.esquece(k); gravar(); },
     sair() { entra(''); gravar(); },
     async excluir(senha) { const p = eu(), k = aqui; if (await cifra(senha, p.sal) !== p.hash) throw Error('Senha incorreta.'); delete D.perfis[k]; entra(''); Cofre.esquece(k); gravar(); return k; },
     // pontos de partidas com amigos
